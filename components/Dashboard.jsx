@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PageHead, Card, Kpi, Chart, Empty } from '@pillar/core/ui';
-import { F } from '@pillar/core/fmt';
+import { F, signed, noSept } from '@pillar/core/fmt';
 
 const CAT_COLORS = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
@@ -19,7 +19,7 @@ export default function Dashboard({ data, runs }) {
   const prods = [...new Set(weekly.map((r) => r.product))].sort();
   const stores = [...new Set(weekly.map((r) => r.store))].sort();
   const avgOf = (f) => weeks.map((w) => mean(weekly.filter((r) => r.wk === w && f(r)).map((r) => r.avg)));
-  const label = (w) => new Date(w + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const label = (w) => noSept(new Date(w + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }));
   let trend;
   if (prod === '__cat') {
     const series = cats.map((c, i) => { const d = avgOf((r) => r.category === c); const b = d.find(Number.isFinite); return { name: `${c} index`, color: CAT_COLORS[i % 6], data: d.map((v) => (Number.isFinite(v) && b ? (v / b) * 100 : 100)) }; });
@@ -59,7 +59,7 @@ export default function Dashboard({ data, runs }) {
         <Chart kind="hbar" labels={stores} values={basket} colors={basket.map((b) => (b === lo ? '#16a34a' : b === hi ? '#dc2626' : '#93b4f5'))} xFmt={(v) => F.m(v, 'JMD')} pl={160} />
       </Card>
       <Card title="Price change since the first week" sub="Red above your alert limit.">
-        <Chart kind="hbar" labels={prods} values={change.map((c) => Math.max(0, c))} colors={prods.map((p, i) => (alertOf[p] != null && change[i] > alertOf[p] ? '#dc2626' : change[i] > 2 ? '#f59e0b' : '#16a34a'))} pl={130} valFmt={(i) => (change[i] >= 0 ? '+' : '') + change[i].toFixed(1) + '%'} />
+        <Chart kind="hbar" labels={prods} values={change.map((c) => Math.max(0, c))} colors={prods.map((p, i) => (alertOf[p] != null && change[i] > alertOf[p] ? '#dc2626' : change[i] > 2 ? '#f59e0b' : '#16a34a'))} pl={130} valFmt={(i) => signed(change[i], 1) + '%'} />
       </Card>
       <Card title="Outliers" sub={outliers.length ? 'Values outside the expected range for their product. Often a misplaced decimal or a wrong unit.' : undefined}>
         {outliers.length ? <div className="tbl-wrap" style={{ maxHeight: 300, overflow: 'auto' }}><table><thead><tr><th>Date</th><th>Store</th><th>Product</th><th>Price</th><th>Why</th></tr></thead>
