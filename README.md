@@ -1,5 +1,7 @@
 # Market Price Monitor
 
+![CI](https://github.com/Taje-P-A-Thomas/market-price-monitor/actions/workflows/ci.yml/badge.svg)
+
 Turn messy scraped price feeds into numbers you can trust, with a cleaning pipeline, outlier detection and a price dashboard.
 
 **Live demo:** https://taje-etl-market-monitor.vercel.app  
@@ -50,6 +52,12 @@ Store price feeds come in as CSV files. You match the columns, then run a cleani
 ## Outcome
 
 Live with sample store data.
+
+## Checks
+
+`npm run lint`, `npm run format:check` and `npm test` (unit tests of the calculations) run anywhere.
+`npm run build && npm run test:smoke` starts the app against a Postgres `DATABASE_URL` and opens every page.
+GitHub Actions runs all of these on every push.
 
 ## Run it on your own computer
 
