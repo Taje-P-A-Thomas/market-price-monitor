@@ -1,5 +1,5 @@
 {
-  "name": "etl-market-monitor",
+  "name": "market-price-monitor",
   "version": "1.0.0",
   "private": true,
   "scripts": {
