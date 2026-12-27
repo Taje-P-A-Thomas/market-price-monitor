@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { PageHead, Card, Empty, Modal } from '@pillar/core/ui';
 import { F, api } from '@pillar/core/fmt';
 import { parseCSV, guessMap } from './csv';
+import { useDateFormat } from '@pillar/core/date-format';
 
 /** @typedef {import('@/lib/types').DatasetRow} DatasetRow */
 /** @typedef {import('./csv').Field} Field */
@@ -17,6 +18,7 @@ const FIELDS = [
 ];
 /** @param {{ initial: DatasetRow[], pipelines: import('@/lib/types').Pipeline[] }} props */
 export default function Datasets({ initial, pipelines }) {
+  const df = useDateFormat();
   const router = useRouter();
   const [list, setList] = useState(initial);
   // A CSV file read in the browser, waiting for its columns to be matched.
@@ -165,7 +167,7 @@ export default function Datasets({ initial, pipelines }) {
                     </td>
                     <td>{F.n(d.row_count)}</td>
                     <td>{d.runs}</td>
-                    <td>{F.dt(d.created_at)}</td>
+                    <td>{F.dt(d.created_at, df)}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
                       <button className="btn sm ghost" onClick={() => open(d)}>
                         View raw

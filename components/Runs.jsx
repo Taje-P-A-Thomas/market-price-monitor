@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PageHead, Card, Empty, Chart } from '@pillar/core/ui';
 import { F, api } from '@pillar/core/fmt';
+import { useDateFormat } from '@pillar/core/date-format';
 
 /** @param {{ initial: import('@/lib/types').RunRow[] }} props */
 export default function Runs({ initial }) {
+  const df = useDateFormat();
   const router = useRouter();
   const [runs, setRuns] = useState(initial);
   const [err, setErr] = useState('');
@@ -96,7 +98,7 @@ export default function Runs({ initial }) {
                         </span>
                       </td>
                       <td className="note">{r.ms} ms</td>
-                      <td>{F.dt(r.created_at)}</td>
+                      <td>{F.dt(r.created_at, df)}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>
                         <Link className="btn sm ghost" href={`/?run=${r.id}`}>
                           Dashboard

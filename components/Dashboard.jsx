@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PageHead, Card, Kpi, Chart, Empty } from '@pillar/core/ui';
 import { F, signed, noSept } from '@pillar/core/fmt';
+import { useDateFormat } from '@pillar/core/date-format';
 
 const CAT_COLORS = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
 /** @param {number[]} a */
@@ -11,6 +12,7 @@ const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
 /** @typedef {import('@/lib/types').WeeklyRow} WeeklyRow */
 /** @param {{ data: import('@/lib/types').DashboardData | null, runs: import('@/lib/types').RunRow[] }} props */
 export default function Dashboard({ data, runs }) {
+  const df = useDateFormat();
   const router = useRouter();
   const [prod, setProd] = useState('__cat');
   if (!data)
@@ -129,7 +131,7 @@ export default function Dashboard({ data, runs }) {
     <>
       <PageHead
         title="Price dashboard"
-        sub={`From run #${run.id}: ${run.dataset_name}, cleaned with "${run.pipeline_name}" on ${F.dt(run.created_at)}.`}
+        sub={`From run #${run.id}: ${run.dataset_name}, cleaned with "${run.pipeline_name}" on ${F.dt(run.created_at, df)}.`}
       >
         <select
           value={run.id}

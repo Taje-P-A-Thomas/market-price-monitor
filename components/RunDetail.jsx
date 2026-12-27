@@ -6,9 +6,11 @@ import { PageHead, Card, Kpi, Tabs } from '@pillar/core/ui';
 import { F, api } from '@pillar/core/fmt';
 import { STEPS } from '@/lib/pipeline';
 import { QualityBars, Log } from './Quality';
+import { useDateFormat } from '@pillar/core/date-format';
 
 /** @param {{ data: import('@/lib/types').RunDetail }} props */
 export default function RunDetail({ data }) {
+  const df = useDateFormat();
   const router = useRouter();
   const { run, outliers, preview, summary } = data;
   const [tab, setTab] = useState('log');
@@ -32,7 +34,7 @@ export default function RunDetail({ data }) {
     <>
       <PageHead
         title={`Run #${run.id}`}
-        sub={`${run.dataset_name} · "${run.pipeline_name}" · ${F.dt(run.created_at)} · ${run.ms} ms`}
+        sub={`${run.dataset_name} · "${run.pipeline_name}" · ${F.dt(run.created_at, df)} · ${run.ms} ms`}
       >
         <a className="btn ghost" href={`/api/runs/${run.id}/export`}>
           Download cleaned CSV
