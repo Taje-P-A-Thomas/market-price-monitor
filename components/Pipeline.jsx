@@ -6,21 +6,28 @@ import { F, api } from '@pillar/core/fmt';
 import { STEPS, DEFAULT_CONFIG } from '@/lib/pipeline';
 import { QualityBars, Log } from './Quality';
 
+/** @typedef {import('@/lib/types').Config} Config */
+/**
+ * @param {{ datasets: import('@/lib/types').DatasetRow[], initial: import('@/lib/types').Pipeline[],
+ *   startDataset: number | null }} props
+ */
 export default function Pipeline({ datasets, initial, startDataset }) {
   const router = useRouter();
   const [presets, setPresets] = useState(initial);
   const def = initial.find((p) => p.is_default) || initial[0];
-  const [pid, setPid] = useState(def?.id ?? null);
+  const [pid, setPid] = useState(/** @type {number | null} */ (def?.id ?? null));
   const [cfg, setCfg] = useState(def?.config || DEFAULT_CONFIG);
   const [dsId, setDsId] = useState(
     startDataset && datasets.some((d) => d.id === startDataset) ? startDataset : datasets[0]?.id,
   );
-  const [pv, setPv] = useState(null);
+  const [pv, setPv] = useState(/** @type {import('@/lib/types').Preview | null} */ (null));
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState('');
-  const [naming, setNaming] = useState(null);
+  // The new preset's name, or null while that dialog is closed.
+  const [naming, setNaming] = useState(/** @type {string | null} */ (null));
   const preset = presets.find((p) => p.id === pid);
   const dirty = preset && JSON.stringify(preset.config) !== JSON.stringify(cfg);
+  /** @template {keyof Config} K @param {K} k @param {Config[K]} v */
   const set = (k, v) => setCfg((c) => ({ ...c, [k]: v }));
 
   useEffect(() => {
@@ -35,7 +42,7 @@ export default function Pipeline({ datasets, initial, startDataset }) {
           setErr('');
         }
       } catch (e) {
-        if (!off) setErr(e.message);
+        if (!off) setErr(/** @type {Error} */ (e).message);
       }
     }, 350);
     return () => {
@@ -44,6 +51,7 @@ export default function Pipeline({ datasets, initial, startDataset }) {
     };
   }, [dsId, JSON.stringify(cfg)]); // eslint-disable-line
 
+  /** @param {number} id */
   function choose(id) {
     const p = presets.find((x) => x.id === id);
     setPid(id);
@@ -55,11 +63,12 @@ export default function Pipeline({ datasets, initial, startDataset }) {
       const r = await api(`/api/pipelines/${pid}`, { method: 'PATCH', body: { config: cfg } });
       setPresets((xs) => xs.map((x) => (x.id === pid ? r.pipeline : x)));
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     } finally {
       setBusy('');
     }
   }
+  /** @param {import('react').FormEvent} e */
   async function saveNew(e) {
     e.preventDefault();
     try {
@@ -68,7 +77,7 @@ export default function Pipeline({ datasets, initial, startDataset }) {
       setPid(r.pipeline.id);
       setNaming(null);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
   async function makeDefault() {
@@ -76,7 +85,7 @@ export default function Pipeline({ datasets, initial, startDataset }) {
       const r = await api(`/api/pipelines/${pid}`, { method: 'PATCH', body: { is_default: true } });
       setPresets((xs) => xs.map((x) => ({ ...x, is_default: x.id === r.pipeline.id })));
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
   async function delPreset() {
@@ -87,7 +96,7 @@ export default function Pipeline({ datasets, initial, startDataset }) {
       setPresets(rest);
       choose(rest[0].id);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
   async function run() {
@@ -103,7 +112,7 @@ export default function Pipeline({ datasets, initial, startDataset }) {
       });
       router.push(`/runs/${r.run.id}`);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
       setBusy('');
     }
   }

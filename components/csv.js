@@ -1,6 +1,9 @@
 // Small CSV reader that handles quoted fields, commas and newlines inside quotes.
+/** @param {string} text @returns {string[][]} */
 export function parseCSV(text) {
+  /** @type {string[][]} */
   const rows = [];
+  /** @type {string[]} */
   let row = [],
     f = '',
     q = false;
@@ -29,15 +32,22 @@ export function parseCSV(text) {
   if (row.some((x) => x !== '')) rows.push(row);
   return rows;
 }
+/** @typedef {'store' | 'product' | 'price' | 'date'} Field */
+/** @type {Record<Field, RegExp>} */
 const GUESS = {
   store: /store|shop|retailer|merchant|outlet/i,
   product: /product|item|sku|name/i,
   price: /price|cost|amount/i,
   date: /date|day|scraped|time/i,
 };
+/**
+ * Which column (by index, -1 for none) most likely holds each field.
+ * @param {string[]} header
+ * @returns {Record<Field, number>}
+ */
 export function guessMap(header) {
-  const m = {};
-  for (const k of Object.keys(GUESS)) {
+  const m = /** @type {Record<Field, number>} */ ({});
+  for (const k of /** @type {Field[]} */ (Object.keys(GUESS))) {
     const i = header.findIndex((h, j) => GUESS[k].test(h) && !Object.values(m).includes(j));
     m[k] = i;
   }

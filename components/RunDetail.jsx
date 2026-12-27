@@ -7,6 +7,7 @@ import { F, api } from '@pillar/core/fmt';
 import { STEPS } from '@/lib/pipeline';
 import { QualityBars, Log } from './Quality';
 
+/** @param {{ data: import('@/lib/types').RunDetail }} props */
 export default function RunDetail({ data }) {
   const router = useRouter();
   const { run, outliers, preview, summary } = data;
@@ -23,7 +24,7 @@ export default function RunDetail({ data }) {
       });
       router.push(`/runs/${r.run.id}`);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
       setBusy(false);
     }
   }

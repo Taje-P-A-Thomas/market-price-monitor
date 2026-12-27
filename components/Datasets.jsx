@@ -6,22 +6,32 @@ import { PageHead, Card, Empty, Modal } from '@pillar/core/ui';
 import { F, api } from '@pillar/core/fmt';
 import { parseCSV, guessMap } from './csv';
 
+/** @typedef {import('@/lib/types').DatasetRow} DatasetRow */
+/** @typedef {import('./csv').Field} Field */
+/** @type {[Field, string][]} */
 const FIELDS = [
   ['store', 'Store'],
   ['product', 'Product'],
   ['price', 'Price'],
   ['date', 'Date'],
 ];
+/** @param {{ initial: DatasetRow[], pipelines: import('@/lib/types').Pipeline[] }} props */
 export default function Datasets({ initial, pipelines }) {
   const router = useRouter();
   const [list, setList] = useState(initial);
-  const [up, setUp] = useState(null); // { name, header, body, map }
-  const [view, setView] = useState(null);
-  const [del, setDel] = useState(null);
+  // A CSV file read in the browser, waiting for its columns to be matched.
+  const [up, setUp] = useState(
+    /** @type {{ name: string, header: string[], body: string[][], map: Record<Field, number> } | null} */ (
+      null
+    ),
+  );
+  const [view, setView] = useState(/** @type {import('@/lib/types').Dataset | null} */ (null));
+  const [del, setDel] = useState(/** @type {DatasetRow | null} */ (null));
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const def = pipelines.find((p) => p.is_default) || pipelines[0];
 
+  /** @param {import('react').ChangeEvent<HTMLInputElement>} e */
   function onFile(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -43,23 +53,26 @@ export default function Datasets({ initial, pipelines }) {
     };
     rd.readAsText(file);
   }
+  /** @param {import('react').FormEvent} e */
   async function upload(e) {
+    // The column form is only on screen while a file is waiting.
+    const file = /** @type {NonNullable<typeof up>} */ (up);
     e.preventDefault();
     setErr('');
-    if (FIELDS.some(([k]) => up.map[k] < 0)) return setErr('Choose a column for each field.');
-    const rows = up.body.map((r) =>
-      Object.fromEntries(FIELDS.map(([k]) => [k, r[up.map[k]] ?? ''])),
+    if (FIELDS.some(([k]) => file.map[k] < 0)) return setErr('Choose a column for each field.');
+    const rows = file.body.map((r) =>
+      Object.fromEntries(FIELDS.map(([k]) => [k, r[file.map[k]] ?? ''])),
     );
     setBusy('upload');
     try {
       const r = await api('/api/datasets', {
-        body: { name: up.name, source: `Uploaded CSV (${F.n(rows.length)} rows)`, rows },
+        body: { name: file.name, source: `Uploaded CSV (${F.n(rows.length)} rows)`, rows },
       });
       setList((xs) => [r.dataset, ...xs]);
       setUp(null);
       router.refresh();
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     } finally {
       setBusy('');
     }
@@ -72,20 +85,22 @@ export default function Datasets({ initial, pipelines }) {
       setList((xs) => [r.dataset, ...xs]);
       router.refresh();
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     } finally {
       setBusy('');
     }
   }
+  /** @param {DatasetRow} d */
   async function open(d) {
     setErr('');
     try {
       const r = await api(`/api/datasets/${d.id}?limit=200`);
       setView(r.dataset);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
+  /** @param {DatasetRow} d */
   async function run(d) {
     setBusy('run' + d.id);
     setErr('');
@@ -93,18 +108,20 @@ export default function Datasets({ initial, pipelines }) {
       const r = await api('/api/runs', { body: { dataset_id: d.id, pipeline_id: def?.id } });
       router.push(`/runs/${r.run.id}`);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
       setBusy('');
     }
   }
   async function remove() {
+    // Only reachable from the delete dialog, which is open while del is set.
+    const gone = /** @type {DatasetRow} */ (del);
     try {
-      await api(`/api/datasets/${del.id}`, { method: 'DELETE', body: {} });
-      setList((xs) => xs.filter((x) => x.id !== del.id));
+      await api(`/api/datasets/${gone.id}`, { method: 'DELETE', body: {} });
+      setList((xs) => xs.filter((x) => x.id !== gone.id));
       setDel(null);
       router.refresh();
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
   return (

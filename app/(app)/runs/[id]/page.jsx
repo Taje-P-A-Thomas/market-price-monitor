@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { getRun, plain } from '@/lib/data';
 import RunDetail from '@/components/RunDetail';
 export const dynamic = 'force-dynamic';
+/** @param {Pick<import('@pillar/core/meta').PageProps, 'params'>} props */
 export default async function Page({ params }) {
   const user = await requireUser(db);
   const id = Number((await params).id);

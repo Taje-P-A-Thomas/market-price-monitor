@@ -13,7 +13,8 @@ export const PATCH = handler(db, async ({ user, params, body }) => {
     if (!p) throw fail(404, 'Product not found.');
     return { product: p };
   } catch (e) {
-    if (e.code === '23505') throw fail(409, 'Another product already has that name.');
+    if (/** @type {Error & { code?: string }} */ (e).code === '23505')
+      throw fail(409, 'Another product already has that name.');
     throw e;
   }
 });

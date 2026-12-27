@@ -4,36 +4,49 @@ import { useRouter } from 'next/navigation';
 import { PageHead, Card, Empty, Modal } from '@pillar/core/ui';
 import { api } from '@pillar/core/fmt';
 
+/** @typedef {import('@/lib/types').Store} Store */
+/** @typedef {import('@/lib/types').Product} Product */
+/** A store being added or edited, with its spellings as lines of text. */
+/** @typedef {{ id?: number, canonical: string, aliases?: string[], text: string }} StoreDraft */
+/** @typedef {{ id?: number, name: string, category: string, alert_pct: number | string }} ProductDraft */
+/** @param {{ stores: Store[], products: Product[] }} props */
 export default function Reference({ stores: s0, products: p0 }) {
   const router = useRouter();
   const [stores, setStores] = useState(s0);
   const [products, setProducts] = useState(p0);
-  const [es, setEs] = useState(null);
-  const [ep, setEp] = useState(null);
+  const [es, setEs] = useState(/** @type {StoreDraft | null} */ (null));
+  const [ep, setEp] = useState(/** @type {ProductDraft | null} */ (null));
   const [err, setErr] = useState('');
-  const sortS = (xs) => [...xs].sort((a, b) => a.canonical.localeCompare(b.canonical));
+  const sortS = (/** @type {Store[]} */ xs) =>
+    [...xs].sort((a, b) => a.canonical.localeCompare(b.canonical));
+  /** @param {import('react').FormEvent} e */
   async function saveStore(e) {
+    // The form is only on screen while a store is being edited.
+    const store = /** @type {StoreDraft} */ (es);
     e.preventDefault();
     setErr('');
-    const body = { canonical: es.canonical, aliases: es.text.split('\n') };
+    const body = { canonical: store.canonical, aliases: store.text.split('\n') };
     try {
-      const r = es.id
-        ? await api(`/api/stores/${es.id}`, { method: 'PATCH', body })
+      const r = store.id
+        ? await api(`/api/stores/${store.id}`, { method: 'PATCH', body })
         : await api('/api/stores', { body });
       setStores((xs) => sortS([...xs.filter((x) => x.id !== r.store.id), r.store]));
       setEs(null);
       router.refresh();
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
+  /** @param {import('react').FormEvent} e */
   async function saveProd(e) {
+    // The form is only on screen while a product is being edited.
+    const prod = /** @type {ProductDraft} */ (ep);
     e.preventDefault();
     setErr('');
     try {
-      const r = ep.id
-        ? await api(`/api/products/${ep.id}`, { method: 'PATCH', body: ep })
-        : await api('/api/products', { body: ep });
+      const r = prod.id
+        ? await api(`/api/products/${prod.id}`, { method: 'PATCH', body: prod })
+        : await api('/api/products', { body: prod });
       setProducts((xs) =>
         [...xs.filter((x) => x.id !== r.product.id), r.product].sort(
           (a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name),
@@ -42,9 +55,10 @@ export default function Reference({ stores: s0, products: p0 }) {
       setEp(null);
       router.refresh();
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
+  /** @param {'stores' | 'products'} kind @param {number} id */
   async function del(kind, id) {
     try {
       await api(`/api/${kind}/${id}`, { method: 'DELETE', body: {} });
@@ -52,7 +66,7 @@ export default function Reference({ stores: s0, products: p0 }) {
       else setProducts((xs) => xs.filter((x) => x.id !== id));
       router.refresh();
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
   return (

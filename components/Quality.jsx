@@ -1,10 +1,12 @@
 import { F } from '@pillar/core/fmt';
+/** @type {[Exclude<keyof import('@/lib/types').Quality, 'overall'>, string, string][]} */
 export const DIMS = [
   ['completeness', 'Completeness', 'Has a readable price and date'],
   ['validity', 'Validity', 'Price and date in a standard format'],
   ['uniqueness', 'Uniqueness', 'No repeated store, product and date'],
   ['consistency', 'Consistency', 'Store name matches your standard list'],
 ];
+/** @param {{ before: import('@/lib/types').Quality, after: import('@/lib/types').Quality }} props */
 export function QualityBars({ before, after }) {
   return (
     <div className="qbars">
@@ -36,6 +38,7 @@ export function QualityBars({ before, after }) {
     </div>
   );
 }
+/** @param {{ log: import('@/lib/types').LogLine[] }} props */
 export function Log({ log }) {
   return (
     <div className="log">

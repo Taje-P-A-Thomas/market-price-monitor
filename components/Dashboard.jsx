@@ -6,7 +6,10 @@ import { PageHead, Card, Kpi, Chart, Empty } from '@pillar/core/ui';
 import { F, signed, noSept } from '@pillar/core/fmt';
 
 const CAT_COLORS = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
+/** @param {number[]} a */
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
+/** @typedef {import('@/lib/types').WeeklyRow} WeeklyRow */
+/** @param {{ data: import('@/lib/types').DashboardData | null, runs: import('@/lib/types').RunRow[] }} props */
 export default function Dashboard({ data, runs }) {
   const router = useRouter();
   const [prod, setProd] = useState('__cat');
@@ -35,13 +38,14 @@ export default function Dashboard({ data, runs }) {
         </Card>
       </>
     );
-  const last = weeks.at(-1);
+  // There is at least one week from here on.
+  const last = /** @type {string} */ (weeks.at(-1));
   const cats = [...new Set(weekly.map((r) => r.category))].sort();
   const prods = [...new Set(weekly.map((r) => r.product))].sort();
   const stores = [...new Set(weekly.map((r) => r.store))].sort();
-  const avgOf = (f) =>
+  const avgOf = (/** @type {(r: WeeklyRow) => boolean} */ f) =>
     weeks.map((w) => mean(weekly.filter((r) => r.wk === w && f(r)).map((r) => r.avg)));
-  const label = (w) =>
+  const label = (/** @type {string} */ w) =>
     noSept(
       new Date(w + 'T00:00:00Z').toLocaleDateString('en-GB', {
         day: 'numeric',
@@ -63,7 +67,7 @@ export default function Dashboard({ data, runs }) {
     const all = series.flatMap((s) => s.data);
     trend = {
       series,
-      yFmt: (v) => v.toFixed(0),
+      yFmt: (/** @type {number} */ v) => v.toFixed(0),
       yMin: Math.floor(Math.min(95, ...all)),
       yMax: Math.ceil(Math.max(110, ...all)),
       refLines: [{ v: 100, label: 'First week = 100', color: '#94a3b8' }],
@@ -91,7 +95,7 @@ export default function Dashboard({ data, runs }) {
         ...s,
         data: s.data.map((v, i) => (Number.isFinite(v) ? v : series[0].data[i])),
       })),
-      yFmt: (v) => 'J$' + F.n(v),
+      yFmt: (/** @type {number} */ v) => 'J$' + F.n(v),
       pl: 62,
       yMin: Math.floor((Math.min(...vals) * 0.95) / 10) * 10,
       yMax: Math.ceil((Math.max(...vals) * 1.03) / 10) * 10,
@@ -113,7 +117,7 @@ export default function Dashboard({ data, runs }) {
     hi = Math.max(...basket);
   const change = prods.map((p) => {
     const d = avgOf((r) => r.product === p).filter(Number.isFinite);
-    return d.length > 1 ? (d.at(-1) / d[0] - 1) * 100 : 0;
+    return d.length > 1 ? (d[d.length - 1] / d[0] - 1) * 100 : 0;
   });
   const alertOf = Object.fromEntries(products.map((p) => [p.name, p.alert_pct]));
   const alerts = prods

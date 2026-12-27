@@ -5,17 +5,19 @@ import { useRouter } from 'next/navigation';
 import { PageHead, Card, Empty, Chart } from '@pillar/core/ui';
 import { F, api } from '@pillar/core/fmt';
 
+/** @param {{ initial: import('@/lib/types').RunRow[] }} props */
 export default function Runs({ initial }) {
   const router = useRouter();
   const [runs, setRuns] = useState(initial);
   const [err, setErr] = useState('');
+  /** @param {number} id */
   async function remove(id) {
     try {
       await api(`/api/runs/${id}`, { method: 'DELETE', body: {} });
       setRuns((xs) => xs.filter((x) => x.id !== id));
       router.refresh();
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
   const recent = [...runs].slice(0, 15).reverse();
