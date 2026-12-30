@@ -7,11 +7,6 @@
     grid-template-columns: 1fr;
   }
 }
-.btn.danger {
-  background: #b91c1c;
-  border-color: #b91c1c;
-  color: #fff;
-}
 .step {
   display: flex;
   gap: 10px;
