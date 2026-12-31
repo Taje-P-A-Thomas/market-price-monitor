@@ -8,7 +8,16 @@ Turn messy scraped price feeds into numbers you can trust, with a cleaning pipel
 **Portfolio pillar:** Data & Governance  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
 
-![Screenshot](docs/screenshot.jpg)
+## Screenshots
+
+![Price dashboard: rows in and out, outliers, data quality, price alerts and category trends](docs/screenshots/dashboard.jpg)
+_Price dashboard: rows in and out, outliers, data quality, price alerts and category trends._
+
+![A pipeline run: before-and-after quality and the step-by-step cleaning log](docs/screenshots/pipeline-run.jpg)
+_A pipeline run: before-and-after quality and the step-by-step cleaning log._
+
+![Owner view (read-only in the demo): accounts, data health and records by table](docs/screenshots/owner-view.jpg)
+_Owner view (read-only in the demo): accounts, data health and records by table._
 
 ## The problem
 
