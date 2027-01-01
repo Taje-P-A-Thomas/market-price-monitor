@@ -4,6 +4,8 @@
 
 Turn messy scraped price feeds into numbers you can trust, with a cleaning pipeline, outlier detection and a price dashboard.
 
+Designed and Developed by Tajé Pierre André Thomas.
+
 **Live demo:** https://taje-etl-market-monitor.vercel.app  
 **Portfolio pillar:** Data & Governance  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
